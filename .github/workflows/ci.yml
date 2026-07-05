@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Debug — invariant checks on)
+        run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DLOB_BUILD_PYTHON=OFF
+
+      - name: Build tests
+        run: cmake --build build-debug -j
+
+      - name: Run test suite
+        run: ctest --test-dir build-debug --output-on-failure
+
+      - name: Configure (Release)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLOB_BUILD_PYTHON=OFF
+
+      - name: Benchmark smoke test (1M messages)
+        run: |
+          cmake --build build --target lob_bench -j
+          ./build/lob_bench 1000000 42 8
+
+      - name: Python binding cross-check
+        run: |
+          python3 -m pip install pybind11 || python3 -m pip install --break-system-packages pybind11
+          cmake -S . -B build-py -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-py --target lob_engine -j
+          python3 python/sim/test_bindings.py

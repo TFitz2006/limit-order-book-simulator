@@ -1,0 +1,22 @@
+calibration: raw RNG cost ~2.64 ns/draw
+
+=== LOB benchmark ===
+messages          : 10000000
+mix (actual)      : 60.0% adds / 30.0% cancels / 10.0% aggressive
+fills emitted     : 3961523
+elapsed           : 1.062 s
+sustained         : 9.42 M msgs/sec
+
+per-op latency (sampled every 8 ops; includes ~small driver overhead)
+op                    n    p50(ns)    p99(ns)  p99.9(ns)
+add              750147         83        250        333
+cancel           375292        167        459        625
+aggressive       124561        208       1000       1334
+
+seed=42  (fixed seed => reproducible stream)
+
+--- hardware / toolchain ---
+Apple M1 Pro
+cores: 8  mem: 16 GB
+ProductName:		macOS ProductVersion:		15.0.1 BuildVersion:		24A348 
+Apple clang version 16.0.0 (clang-1600.0.26.6)

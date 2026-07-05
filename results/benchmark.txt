@@ -1,0 +1,16 @@
+calibration: raw RNG cost ~1.93 ns/draw
+
+=== LOB benchmark ===
+messages          : 10000000
+mix (actual)      : 60.0% adds / 30.0% cancels / 10.0% aggressive
+fills emitted     : 3961523
+elapsed           : 1.532 s
+sustained         : 6.53 M msgs/sec
+
+per-op latency (sampled every 8 ops; includes ~small driver overhead)
+op                    n    p50(ns)    p99(ns)  p99.9(ns)
+add              750147        208        334       3875
+cancel           375292        375       1083       6167
+aggressive       124561        333       2541       6667
+
+seed=42  (fixed seed => reproducible stream)
